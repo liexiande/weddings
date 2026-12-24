@@ -67,32 +67,41 @@
       animation: fadeUpCard 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    /* Khusus Mobile: Foto cover utuh & teks/tombol dirapikan ke bawah agar tidak menutupi foto */
+    /* Khusus Mobile: Cover jadi frame Landscape full (3:2), teks rapi di bawah foto */
     @media (max-width: 768px) {
       #eventHeroSection {
-        height: 82vh;
-        min-height: 480px;
-        justify-content: flex-end;
-        padding-bottom: 56px;
+        height: auto;
+        min-height: 0;
+        padding-top: 0;
+        padding-bottom: 36px;
         padding-left: 16px;
         padding-right: 16px;
+        justify-content: flex-start;
       }
       #parallaxHeroBg {
-        top: 0 !important;
-        right: 0 !important;
-        bottom: 0 !important;
-        left: 0 !important;
+        position: relative !important;
+        inset: auto !important;
+        width: calc(100% + 32px);
+        margin-left: -16px;
+        margin-right: -16px;
+        aspect-ratio: 3 / 2;
+        opacity: 1 !important;
         transform: none !important;
+        overflow: hidden;
       }
       .hero-slide-layer {
-        background-size: contain !important;
+        background-size: cover !important;
         background-repeat: no-repeat !important;
-        background-position: center 22% !important;
+        /* background-position mengikuti setting focal point dari Admin Panel */
+      }
+      #eventHeroSection > .bg-gradient-to-b,
+      #eventHeroSection > .bg-\[radial-gradient\(circle_at_center\,transparent_0\%\,\#0B0B0C_92\%\)\] {
+        display: none;
       }
       #parallaxHeroText {
         width: 100%;
-        padding: 16px 8px 0;
-        margin-top: auto;
+        padding: 20px 4px 0;
+        margin-top: 0;
       }
       #heroEventSubtitle {
         font-size: 9px;
@@ -101,8 +110,8 @@
         letter-spacing: 0.22em;
       }
       #heroGalleryTitle {
-        font-size: 1.95rem;
-        line-height: 1.12;
+        font-size: 1.85rem;
+        line-height: 1.15;
         margin-bottom: 10px;
         letter-spacing: 0.04em;
       }
@@ -114,8 +123,6 @@
         font-size: 0.92rem;
         line-height: 1.45;
         margin-bottom: 18px;
-        padding-left: 6px;
-        padding-right: 6px;
       }
       #heroDefaultCta,
       #heroChapterSwitcher button {
@@ -842,7 +849,7 @@
                   const bgScale = 1.05 + (progress * 0.12);
                   bgEl.style.transform = 'translate3d(0, ' + bgTranslateY.toFixed(1) + 'px, 0) scale(' + bgScale.toFixed(3) + ')';
                 } else {
-                  bgEl.style.transform = 'translate3d(0, ' + (scrollY * 0.25).toFixed(1) + 'px, 0) scale(1)';
+                  bgEl.style.transform = 'none';
                 }
 
                 const textScale = 1 + (progress * 0.24);

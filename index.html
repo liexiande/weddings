@@ -67,13 +67,13 @@
       animation: fadeUpCard 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    /* Khusus Mobile: Cover jadi frame Landscape full (3:2), teks rapi di bawah foto */
+    /* Khusus Mobile: Cover Landscape full (3:2) + Gradasi Fade to Black atas & bawah */
     @media (max-width: 768px) {
       #eventHeroSection {
         height: auto;
         min-height: 0;
         padding-top: 0;
-        padding-bottom: 36px;
+        padding-bottom: 68px; /* Memberi ruang agar indikator SCROLL tidak menabrak tombol */
         padding-left: 16px;
         padding-right: 16px;
         justify-content: flex-start;
@@ -89,19 +89,35 @@
         transform: none !important;
         overflow: hidden;
       }
+      /* Gradasi halus hitam di atas & bawah foto cover */
+      #parallaxHeroBg::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(
+          to bottom,
+          rgba(11, 11, 12, 0.72) 0%,
+          rgba(11, 11, 12, 0.15) 26%,
+          rgba(11, 11, 12, 0) 50%,
+          rgba(11, 11, 12, 0.55) 80%,
+          #0B0B0C 100%
+        );
+        z-index: 2;
+      }
       .hero-slide-layer {
         background-size: cover !important;
         background-repeat: no-repeat !important;
-        /* background-position mengikuti setting focal point dari Admin Panel */
       }
+      /* Overlay full-section bawaan desktop disembunyikan di mobile karena sudah pakai ::after */
       #eventHeroSection > .bg-gradient-to-b,
       #eventHeroSection > .bg-\[radial-gradient\(circle_at_center\,transparent_0\%\,\#0B0B0C_92\%\)\] {
         display: none;
       }
       #parallaxHeroText {
         width: 100%;
-        padding: 20px 4px 0;
-        margin-top: 0;
+        padding: 4px 4px 0;
+        margin-top: -18px; /* Tarik sedikit ke atas agar menyatu dengan gradasi bawah foto */
       }
       #heroEventSubtitle {
         font-size: 9px;
@@ -131,7 +147,7 @@
         letter-spacing: 0.16em;
       }
       #heroSlideshowDots {
-        margin-top: 14px;
+        margin-top: 16px;
       }
     }
   </style>

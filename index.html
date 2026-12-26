@@ -149,6 +149,9 @@
       #heroSlideshowDots {
         margin-top: 16px;
       }
+      #eventHeroSection > .bottom-5 {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -172,7 +175,7 @@
         <div
           id="heroSlideLayerA"
           class="hero-slide-layer absolute inset-0 bg-cover bg-center opacity-100"
-          style="background-image: url('https://drive.google.com/thumbnail?id=1C_jE3h8hAwfskWwYZRrIDqRRax0X_BQV&sz=w1920');">
+          style="background-image: url('https://lh3.googleusercontent.com/d/1C_jE3h8hAwfskWwYZRrIDqRRax0X_BQV=w1920');">
         </div>
         <div
           id="heroSlideLayerB"
@@ -594,7 +597,7 @@
 
     <div class="relative flex-1 flex items-center justify-center px-4 sm:px-16 py-4 overflow-hidden" onclick="if(event.target === this) closeLightbox()">
       <button onclick="navigateLightbox(-1)" class="cursor-pointer absolute left-3 sm:left-6 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white hover:text-black text-white flex items-center justify-center backdrop-blur-md transition-all">‹</button>
-      <img id="lbImage" src="" alt="" class="max-h-[80vh] max-w-full rounded-lg object-contain shadow-2xl transition-opacity duration-200">
+      <img id="lbImage" src="" alt="" referrerpolicy="no-referrer" class="max-h-[80vh] max-w-full rounded-lg object-contain shadow-2xl transition-opacity duration-200">
       <button onclick="navigateLightbox(1)" class="cursor-pointer absolute right-3 sm:right-6 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white hover:text-black text-white flex items-center justify-center backdrop-blur-md transition-all">›</button>
     </div>
 
@@ -724,12 +727,25 @@
     }
 
     // =====================================================================
+    // HELPER: KONVERSI URL DRIVE -> CDN LH3 (LEBIH STABIL DI HP)
+    // =====================================================================
+    function toFastLh3Url(url, sizeWidth) {
+      if (!url) return '';
+      const width = sizeWidth || 900;
+      const match = String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) {
+        return 'https://lh3.googleusercontent.com/d/' + match[1] + '=w' + width;
+      }
+      return url;
+    }
+
+    // =====================================================================
     // HERO COVER SLIDESHOW ENGINE
     // =====================================================================
     const DEFAULT_COVER_FILE_ID = '1C_jE3h8hAwfskWwYZRrIDqRRax0X_BQV';
 
     function getDefaultCoverPlaceholderUrl() {
-      return 'https://drive.google.com/thumbnail?id=' + DEFAULT_COVER_FILE_ID + '&sz=w1920';
+      return 'https://lh3.googleusercontent.com/d/' + DEFAULT_COVER_FILE_ID + '=w1920';
     }
 
     function normalizeCoverPosition(pos) {
@@ -761,8 +777,8 @@
 
       const normalizedList = (Array.isArray(itemsOrUrls) && itemsOrUrls.length > 0)
         ? itemsOrUrls.map(function(entry) {
-            if (typeof entry === 'string') return { url: entry, position: '50% 50%' };
-            return { url: entry.url || fallbackItem.url, position: normalizeCoverPosition(entry.position) };
+            if (typeof entry === 'string') return { url: toFastLh3Url(entry, 1920), position: '50% 50%' };
+            return { url: toFastLh3Url(entry.url || fallbackItem.url, 1920), position: normalizeCoverPosition(entry.position) };
           })
         : (fallbackItem.url ? [fallbackItem] : []);
 
@@ -1135,6 +1151,8 @@
 
       container.innerHTML = currentFilteredPhotos.map(function(photo, idx) {
         const delayMs = Math.min(idx * 25, 450);
+        const fastMobileUrl = toFastLh3Url(photo.url, 900);
+        const safeFallbackUrl = String(photo.url || '').replace(/'/g, "\\'");
         const downloadBtnHtml = allowDownload
           ? '<a href="' + photo.downloadUrl + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Download Foto HD" class="w-9 h-9 rounded-full bg-white/95 hover:bg-[#E2C275] text-black flex items-center justify-center shadow-lg transition-colors">' +
               '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"></path></svg>' +
@@ -1142,7 +1160,7 @@
           : '';
 
         return '<div style="animation-delay:' + delayMs + 'ms" class="photo-card photo-reveal ' + (currentLayout === 'masonry' ? 'masonry-item' : '') + ' group relative bg-neutral-900 rounded-xl overflow-hidden cursor-pointer border border-white/5 hover:border-white/25 transition-all duration-300" onclick="openLightbox(' + idx + ')">' +
-          '<img src="' + photo.url + '" alt="' + photo.filename + '" loading="lazy" class="w-full block transition-transform duration-700 ease-out group-hover:scale-105">' +
+          '<img src="' + fastMobileUrl + '" alt="' + photo.filename + '" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.dataset.retry!==\'1\'){this.dataset.retry=\'1\';this.src=\'' + safeFallbackUrl + '\';}" class="w-full block transition-transform duration-700 ease-out group-hover:scale-105">' +
           '<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/25 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4">' +
             '<div class="flex items-center justify-between gap-2">' +
               (showFolderBadge ? '<span class="bg-black/65 backdrop-blur-md border border-white/15 text-white text-[9px] tracking-[0.16em] uppercase px-2.5 py-1 rounded-full">' + photo.folderName + '</span>' : '<span></span>') +
@@ -1203,8 +1221,16 @@
       const p = currentFilteredPhotos[currentLightboxIndex];
       if (!p) return;
       const img = document.getElementById('lbImage');
+      img.referrerPolicy = 'no-referrer';
+      img.dataset.retry = '0';
       img.style.opacity = '0.35';
-      img.src = p.fullUrl;
+      img.onerror = function() {
+        if (img.dataset.retry !== '1') {
+          img.dataset.retry = '1';
+          img.src = p.fullUrl;
+        }
+      };
+      img.src = toFastLh3Url(p.fullUrl, 1600);
       img.onload = function() { img.style.opacity = '1'; };
 
       document.getElementById('lbCounter').innerText = (currentLightboxIndex + 1) + ' / ' + currentFilteredPhotos.length;
@@ -1417,7 +1443,7 @@
 
       const fileId = extractFolderId(value);
       const previewThumb = (fileId && fileId.length >= 10)
-        ? 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w400'
+        ? 'https://lh3.googleusercontent.com/d/' + fileId + '=w400'
         : '';
 
       row.innerHTML =
@@ -1438,7 +1464,7 @@
             '<input type="hidden" class="cover-pos-field" value="' + xPct + '% ' + yPct + '%">' +
           '</div>' +
           '<div onclick="pickCoverFocalPoint(event, this)" title="Klik di mana saja pada frame untuk geser titik fokus" class="cover-focal-box relative w-32 h-16 rounded-lg overflow-hidden border border-[#E8E6E1] bg-neutral-900 cursor-crosshair shrink-0 ' + (previewThumb ? '' : 'hidden') + '">' +
-            '<img src="' + previewThumb + '" alt="" style="object-position: ' + xPct + '% ' + yPct + '%;" class="cover-row-thumb w-full h-full object-cover pointer-events-none">' +
+            '<img src="' + previewThumb + '" alt="" referrerpolicy="no-referrer" style="object-position: ' + xPct + '% ' + yPct + '%;" class="cover-row-thumb w-full h-full object-cover pointer-events-none">' +
             '<span style="left: ' + xPct + '%; top: ' + yPct + '%;" class="cover-focal-dot absolute w-3 h-3 -ml-1.5 -mt-1.5 rounded-full bg-[#E2C275] border-2 border-black shadow pointer-events-none"></span>' +
           '</div>' +
         '</div>';
@@ -1487,7 +1513,7 @@
       const thumb = row.querySelector('.cover-row-thumb');
       const fileId = extractFolderId(inputEl.value);
       if (fileId && fileId.length >= 10) {
-        thumb.src = 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w400';
+        thumb.src = 'https://lh3.googleusercontent.com/d/' + fileId + '=w400';
         box.classList.remove('hidden');
       } else {
         thumb.src = '';

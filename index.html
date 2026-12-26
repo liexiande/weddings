@@ -577,9 +577,9 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- LIGHTBOX MODAL (FULLSCREEN PREVIEW + DOWNLOAD)            -->
+  <!-- LIGHTBOX MODAL (FULLSCREEN PREVIEW + DOWNLOAD + SWIPE)    -->
   <!-- ========================================================= -->
-  <div id="lightboxModal" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl hidden flex-col justify-between select-none">
+  <div id="lightboxModal" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl hidden flex-col justify-between select-none" style="touch-action: pan-y;">
     <div class="flex items-center justify-between px-5 sm:px-8 py-4 text-white border-b border-white/10">
       <div class="flex items-center gap-3 sm:gap-4">
         <span id="lbCounter" class="text-xs tracking-[0.2em] uppercase text-neutral-400">1 / 1</span>
@@ -595,14 +595,14 @@
       </div>
     </div>
 
-    <div class="relative flex-1 flex items-center justify-center px-4 sm:px-16 py-4 overflow-hidden" onclick="if(event.target === this) closeLightbox()">
+    <div id="lbStage" class="relative flex-1 flex items-center justify-center px-4 sm:px-16 py-4 overflow-hidden" onclick="if(event.target === this) closeLightbox()">
       <button onclick="navigateLightbox(-1)" class="cursor-pointer absolute left-3 sm:left-6 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white hover:text-black text-white flex items-center justify-center backdrop-blur-md transition-all">‹</button>
       <img id="lbImage" src="" alt="" referrerpolicy="no-referrer" class="max-h-[80vh] max-w-full rounded-lg object-contain shadow-2xl transition-opacity duration-200">
       <button onclick="navigateLightbox(1)" class="cursor-pointer absolute right-3 sm:right-6 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white hover:text-black text-white flex items-center justify-center backdrop-blur-md transition-all">›</button>
     </div>
 
     <div id="lbFooterHint" class="py-3 text-center text-[10px] tracking-[0.2em] uppercase text-neutral-500 border-t border-white/10">
-      Panah ← → untuk navigasi &bull; Esc untuk Tutup
+      Geser ← → atau Panah untuk navigasi &bull; Esc untuk Tutup
     </div>
   </div>
 
@@ -627,7 +627,7 @@
         footerQuote: '“contact @LIEXIANDE for your upcoming moments?”',
         whatsappCta: 'Hubungi Admin LIEXIANDE',
         previewBadge: 'Preview',
-        lbHint: 'Panah ← → untuk navigasi • Esc untuk Tutup',
+        lbHint: 'Geser ← → atau Panah untuk navigasi • Esc untuk Tutup',
         waMessage: function(title) {
           return 'Halo Admin LIEXIANDE, saya ingin bertanya mengenai galeri pernikahan ' + (title || '') + '.';
         }
@@ -645,7 +645,7 @@
         footerQuote: '“contact @LIEXIANDE for your upcoming moments?”',
         whatsappCta: 'Contact LIEXIANDE Admin',
         previewBadge: 'Preview',
-        lbHint: 'Arrow keys ← → to navigate • Esc to Close',
+        lbHint: 'Swipe ← → or Arrow keys to navigate • Esc to Close',
         waMessage: function(title) {
           return 'Hello LIEXIANDE Admin, I would like to inquire about the wedding gallery for ' + (title || '') + '.';
         }
@@ -1193,7 +1193,7 @@
     }
 
     // =====================================================================
-    // LIGHTBOX LOGIC
+    // LIGHTBOX LOGIC + SWIPE KIRI / KANAN
     // =====================================================================
     function openLightbox(idx) {
       currentLightboxIndex = idx;
@@ -1252,6 +1252,36 @@
       if (e.key === 'ArrowRight') navigateLightbox(1);
       if (e.key === 'ArrowLeft') navigateLightbox(-1);
     });
+
+    (function setupLightboxSwipe() {
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let isSwiping = false;
+      const lbStage = document.getElementById('lbStage');
+      if (!lbStage) return;
+
+      lbStage.addEventListener('touchstart', function(e) {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        isSwiping = true;
+      }, { passive: true });
+
+      lbStage.addEventListener('touchend', function(e) {
+        if (!isSwiping || e.changedTouches.length !== 1) return;
+        const deltaX = e.changedTouches[0].clientX - touchStartX;
+        const deltaY = e.changedTouches[0].clientY - touchStartY;
+        isSwiping = false;
+
+        if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY)) {
+          if (deltaX < 0) {
+            navigateLightbox(1);  // Swipe kiri -> foto selanjutnya
+          } else {
+            navigateLightbox(-1); // Swipe kanan -> foto sebelumnya
+          }
+        }
+      }, { passive: true });
+    })();
 
     // =====================================================================
     // ADMIN PANEL FUNCTIONS
